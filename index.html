@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Народы Астраханской губернии — Временная лента</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Source+Sans+3:wght@300;400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0f0e0c;--card:#1a1814;--card-h:#22201a;
+  --gold:#c9a84c;--gold-d:#8a7233;
+  --cream:#f0e6d0;--cream-d:#a89a7e;
+  --txt:#d9cdb5;--txt-d:#7a7060;
+  --tatar:#c06040;--kalmyk:#4a8a6a;--russian:#5070a8;
+  --f1:'Playfair Display',Georgia,serif;
+  --f2:'Source Sans 3','Segoe UI',sans-serif;
+  --f3:'Cormorant Garamond',Georgia,serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:var(--f2);overflow-x:hidden}
+
+/* HERO */
+.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(201,168,76,.08) 0%,transparent 70%),radial-gradient(ellipse 60% 50% at 20% 80%,rgba(192,96,64,.05) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 80% 80%,rgba(74,138,106,.05) 0%,transparent 60%);pointer-events:none}
+.hero-orn{width:120px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin-bottom:2rem;opacity:0;animation:fadeIn 1s .3s forwards}
+.hero h1{font-family:var(--f1);font-size:clamp(2.2rem,5vw,4.2rem);font-weight:900;color:var(--cream);line-height:1.15;max-width:800px;opacity:0;animation:slideUp .9s .5s forwards}
+.hero h1 span{display:block;font-family:var(--f3);font-weight:400;font-style:italic;font-size:.42em;color:var(--gold);letter-spacing:.08em;margin-top:.6rem}
+.hero-sub{font-weight:300;font-size:clamp(.95rem,1.8vw,1.15rem);color:var(--cream-d);max-width:550px;margin-top:1.5rem;line-height:1.7;opacity:0;animation:slideUp .9s .8s forwards}
+.hero-legend{display:flex;gap:1.8rem;margin-top:2.5rem;flex-wrap:wrap;justify-content:center;opacity:0;animation:fadeIn .9s 1.1s forwards}
+.legend-item{display:flex;align-items:center;gap:.5rem;font-size:.85rem;color:var(--txt-d);font-weight:600;text-transform:uppercase;letter-spacing:.1em}
+.legend-dot{width:10px;height:10px;border-radius:50%}
+.scroll-hint{position:absolute;bottom:2.5rem;display:flex;flex-direction:column;align-items:center;gap:.5rem;color:var(--txt-d);font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;opacity:0;animation:fadeIn 1s 1.5s forwards}
+.scroll-hint .arrow{width:20px;height:20px;border-right:1.5px solid var(--gold-d);border-bottom:1.5px solid var(--gold-d);transform:rotate(45deg);animation:bounce 2s infinite}
+
+/* FILTER */
+.filter-bar{position:sticky;top:0;z-index:100;background:rgba(15,14,12,.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(201,168,76,.12);padding:.9rem 2rem;display:flex;justify-content:center;gap:.6rem;flex-wrap:wrap}
+.filter-btn{background:0;border:1px solid var(--txt-d);color:var(--txt-d);font-family:var(--f2);font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:.45rem 1.1rem;border-radius:2px;cursor:pointer;transition:.3s}
+.filter-btn:hover{border-color:var(--cream-d);color:var(--cream-d)}
+.filter-btn.active{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,.08)}
+.filter-btn[data-f="tatar"].active{border-color:var(--tatar);color:var(--tatar);background:rgba(192,96,64,.08)}
+.filter-btn[data-f="kalmyk"].active{border-color:var(--kalmyk);color:var(--kalmyk);background:rgba(74,138,106,.08)}
+.filter-btn[data-f="russian"].active{border-color:var(--russian);color:var(--russian);background:rgba(80,112,168,.08)}
+
+/* STATS */
+.stats-bar{max-width:900px;margin:3rem auto;padding:0 2rem}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+@media(max-width:600px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+.stat-item{text-align:center;padding:1.5rem 1rem;background:var(--card);border:1px solid rgba(201,168,76,.06);opacity:0;transform:translateY(20px)}
+.stat-item.visible{opacity:1;transform:translateY(0);transition:.5s}
+.stat-number{font-family:var(--f1);font-size:2rem;font-weight:900;color:var(--gold);line-height:1}
+.stat-label{font-size:.75rem;color:var(--txt-d);text-transform:uppercase;letter-spacing:.1em;margin-top:.4rem;font-weight:600}
+
+/* TIMELINE */
+.tl-wrap{max-width:1000px;margin:0 auto;padding:4rem 2rem 6rem;position:relative}
+.tl-line{position:absolute;left:50%;top:0;bottom:0;width:2px;background:linear-gradient(180deg,transparent 0%,var(--gold-d) 5%,var(--gold-d) 95%,transparent 100%);transform:translateX(-50%)}
+@media(max-width:768px){.tl-line{left:24px}}
+
+.era{position:relative;text-align:center;margin:3.5rem 0 2rem;z-index:2}
+.era span{display:inline-block;font-family:var(--f3);font-size:1rem;font-weight:600;color:var(--gold);letter-spacing:.2em;text-transform:uppercase;background:var(--bg);padding:.5rem 1.5rem;border:1px solid rgba(201,168,76,.25)}
+@media(max-width:768px){.era{text-align:left;padding-left:56px}}
+
+/* EVENT */
+.ev{position:relative;display:flex;align-items:flex-start;margin-bottom:3rem;opacity:0;transform:translateY(30px);transition:.6s}
+.ev.visible{opacity:1;transform:translateY(0)}
+.ev.hid{display:none!important}
+.ev:nth-child(odd){flex-direction:row}
+.ev:nth-child(even){flex-direction:row-reverse}
+.ev-card{width:calc(50% - 40px);background:var(--card);border:1px solid rgba(201,168,76,.08);overflow:hidden;transition:.3s}
+.ev-card:hover{background:var(--card-h);border-color:rgba(201,168,76,.18);box-shadow:0 8px 40px rgba(0,0,0,.3)}
+
+.ev-img{width:100%;height:220px;overflow:hidden;position:relative;background:#12110f}
+.ev-img img{width:100%;height:100%;object-fit:cover;display:block;opacity:.88;transition:.5s}
+.ev-card:hover .ev-img img{opacity:1;transform:scale(1.03)}
+.ev-img .caption{position:absolute;bottom:0;left:0;right:0;padding:6px 10px;background:linear-gradient(transparent,rgba(0,0,0,.75));font-size:.68rem;color:rgba(255,255,255,.7);line-height:1.4}
+.ev-img .caption .src{color:rgba(255,255,255,.45);font-size:.6rem}
+
+.ev-body{padding:1.4rem 1.5rem}
+.ev-dot{position:absolute;left:50%;top:110px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--gold-d);transform:translateX(-50%);z-index:3;transition:.3s}
+.ev:hover .ev-dot{border-color:var(--gold);box-shadow:0 0 12px rgba(201,168,76,.3)}
+.ev[data-p="tatar"] .ev-dot{border-color:var(--tatar)}
+.ev[data-p="kalmyk"] .ev-dot{border-color:var(--kalmyk)}
+.ev[data-p="russian"] .ev-dot{border-color:var(--russian)}
+.ev[data-p="tatar"]:hover .ev-dot{box-shadow:0 0 12px rgba(192,96,64,.4)}
+.ev[data-p="kalmyk"]:hover .ev-dot{box-shadow:0 0 12px rgba(74,138,106,.4)}
+.ev[data-p="russian"]:hover .ev-dot{box-shadow:0 0 12px rgba(80,112,168,.4)}
+
+.ev-date{font-family:var(--f1);font-size:.85rem;font-weight:700;color:var(--gold);letter-spacing:.05em;margin-bottom:.4rem}
+.ev[data-p="tatar"] .ev-date{color:var(--tatar)}
+.ev[data-p="kalmyk"] .ev-date{color:var(--kalmyk)}
+.ev[data-p="russian"] .ev-date{color:var(--russian)}
+.ev-title{font-family:var(--f1);font-size:1.05rem;font-weight:700;color:var(--cream);line-height:1.35;margin-bottom:.5rem}
+.ev-text{font-size:.86rem;line-height:1.7;color:var(--txt);font-weight:300}
+.ev-tag{display:inline-block;margin-top:.6rem;font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:.2rem .5rem;background:rgba(201,168,76,.1);color:var(--gold-d)}
+.ev[data-p="tatar"] .ev-tag{background:rgba(192,96,64,.1);color:var(--tatar)}
+.ev[data-p="kalmyk"] .ev-tag{background:rgba(74,138,106,.1);color:var(--kalmyk)}
+.ev[data-p="russian"] .ev-tag{background:rgba(80,112,168,.1);color:var(--russian)}
+
+@media(max-width:768px){
+  .ev,.ev:nth-child(even){flex-direction:row}
+  .ev-card{width:calc(100% - 56px);margin-left:auto}
+  .ev-dot{left:24px}
+}
+
+/* DEMOGRAPHICS CHART */
+.demo-section{max-width:700px;margin:2rem auto 4rem;padding:0 2rem}
+.demo-title{font-family:var(--f1);font-size:1.3rem;font-weight:700;color:var(--cream);text-align:center;margin-bottom:1.5rem}
+.demo-bars{display:flex;flex-direction:column;gap:.8rem}
+.demo-row{display:flex;align-items:center;gap:1rem}
+.demo-label{width:90px;font-size:.82rem;color:var(--cream-d);text-align:right;font-weight:600;flex-shrink:0}
+.demo-bar-wrap{flex:1;height:28px;background:rgba(255,255,255,.04);border-radius:2px;overflow:hidden;position:relative}
+.demo-bar{height:100%;border-radius:2px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:.72rem;font-weight:700;color:rgba(255,255,255,.85);transition:width 1.2s ease}
+.demo-bar.anim{width:var(--w)!important}
+.demo-pct{width:50px;font-size:.82rem;color:var(--cream-d);font-weight:600;flex-shrink:0}
+
+/* CULTURE */
+.cult{max-width:1100px;margin:0 auto;padding:2rem 2rem 6rem}
+.cult-hdr{text-align:center;margin-bottom:3rem}
+.cult-hdr h2{font-family:var(--f1);font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:900;color:var(--cream)}
+.cult-hdr h2 span{font-family:var(--f3);font-weight:400;font-style:italic;color:var(--gold)}
+.cult-hdr p{font-weight:300;color:var(--cream-d);margin-top:.6rem}
+.cult-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+@media(max-width:900px){.cult-grid{grid-template-columns:1fr}}
+
+.cc{background:var(--card);border:1px solid rgba(201,168,76,.06);overflow:hidden;transition:.4s;opacity:0;transform:translateY(30px)}
+.cc.visible{opacity:1;transform:translateY(0);transition:.6s}
+.cc:hover{transform:translateY(-4px);box-shadow:0 12px 50px rgba(0,0,0,.35);border-color:rgba(201,168,76,.15)}
+.cc-top{height:3px}
+.cc.tatar .cc-top{background:var(--tatar)}
+.cc.kalmyk .cc-top{background:var(--kalmyk)}
+.cc.russian .cc-top{background:var(--russian)}
+.cc-img{width:100%;height:180px;overflow:hidden;position:relative}
+.cc-img img{width:100%;height:100%;object-fit:cover;opacity:.8;transition:.5s}
+.cc:hover .cc-img img{opacity:1;transform:scale(1.04)}
+.cc-img .caption{position:absolute;bottom:0;left:0;right:0;padding:4px 8px;background:linear-gradient(transparent,rgba(0,0,0,.7));font-size:.58rem;color:rgba(255,255,255,.55)}
+.cc-body{padding:1.5rem}
+.cc .pn{font-family:var(--f3);font-size:.8rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;margin-bottom:.8rem}
+.cc.tatar .pn{color:var(--tatar)}
+.cc.kalmyk .pn{color:var(--kalmyk)}
+.cc.russian .pn{color:var(--russian)}
+.cc h3{font-family:var(--f1);font-size:1.15rem;color:var(--cream);margin-bottom:.6rem;line-height:1.3}
+.cc p{font-size:.86rem;line-height:1.7;color:var(--txt);font-weight:300}
+.cc .dl{list-style:none;margin-top:.8rem}
+.cc .dl li{font-size:.82rem;color:var(--cream-d);padding:.3rem 0;border-bottom:1px solid rgba(201,168,76,.05);font-weight:300}
+.cc .dl li::before{content:'—';margin-right:.5rem;color:var(--txt-d)}
+
+/* FOOTER */
+footer{text-align:center;padding:3rem 2rem;border-top:1px solid rgba(201,168,76,.08)}
+footer p{font-family:var(--f3);font-size:.85rem;color:var(--txt-d);font-style:italic}
+footer .src{font-family:var(--f2);font-style:normal;font-size:.75rem;margin-top:.5rem;color:var(--txt-d);opacity:.6}
+footer .cred{font-size:.68rem;margin-top:1rem;color:var(--txt-d);opacity:.4;max-width:600px;margin-left:auto;margin-right:auto;line-height:1.6}
+footer .cred a{color:var(--txt-d);text-decoration:underline}
+.divider{width:60px;height:1px;background:linear-gradient(90deg,transparent,var(--gold-d),transparent);margin:4rem auto}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bounce{0%,20%,50%,80%,100%{transform:rotate(45deg) translateY(0)}40%{transform:rotate(45deg) translateY(6px)}60%{transform:rotate(45deg) translateY(3px)}}
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-orn"></div>
+  <h1>Народы Астраханской губернии<span>история · культура · быт</span></h1>
+  <p class="hero-sub">Путешествие сквозь века — от Золотой Орды до наших дней. Три народа, три традиции, одно пространство на перекрёстке Востока и Запада.</p>
+  <div class="hero-legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div> Общая история</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--tatar)"></div> Татары</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--kalmyk)"></div> Калмыки</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--russian)"></div> Русские</div>
+  </div>
+  <div class="scroll-hint"><span>листайте вниз</span><div class="arrow"></div></div>
+</section>
+
+<div class="filter-bar">
+  <button class="filter-btn active" data-f="all">Все события</button>
+  <button class="filter-btn" data-f="tatar">Татары</button>
+  <button class="filter-btn" data-f="kalmyk">Калмыки</button>
+  <button class="filter-btn" data-f="russian">Русские</button>
+</div>
+
+<div class="stats-bar">
+  <div class="stats-grid">
+    <div class="stat-item"><div class="stat-number">7+</div><div class="stat-label">Веков истории</div></div>
+    <div class="stat-item"><div class="stat-number">150+</div><div class="stat-label">Национальностей</div></div>
+    <div class="stat-item"><div class="stat-number">3</div><div class="stat-label">Мировых религии</div></div>
+    <div class="stat-item"><div class="stat-number">1 млн+</div><div class="stat-label">Жителей в 1897 г.</div></div>
+  </div>
+</div>
+
+<div class="tl-wrap">
+  <div class="tl-line"></div>
+
+  <div class="era"><span>XIII — XV века · Эпоха Орды</span></div>
+
+  <!-- 1. Золотая Орда -->
+  <div class="ev" data-p="general">
+    <div class="ev-card">
+      <div class="ev-img">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Golden_Horde_1389.svg?width=800" alt="Карта Золотой Орды">
+        <div class="caption">Территория Золотой Орды в 1389 г. Столица Сарай отмечена звездой<br><span class="src">Wikimedia Commons · CC BY-SA 3.0</span></div>
+      </div>
+      <div class="ev-body">
+        <div class="ev-date">XIII — XIV вв.</div>
+        <div class="ev-title">Золотая Орда: начало полиэтничности</div>
+        <div class="ev-text">В низовьях Волги располагаются столицы Золотой Орды — Сарай-Бату и Новый Сарай. Тюркские, монгольские и славянские группы закладывают основу многонационального региона.</div>
+        <span class="ev-tag">Все народы</span>
+      </div>
+    </div>
+    <div class="ev-dot"></div>
+  </div>
+
+  <!-- 2. Астраханское ханство -->
+  <div class="ev" data-p="tatar">
+    <div class="ev-card">
+      <div class="ev-img">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Astrakhan_Khanate_map.svg?width=800" alt="Карта Астраханского ханства">
+        <div class="caption">Территория Астраханского ханства (XV–XVI вв.) со столицей Хаджи-Тархан<br><span class="src">Wikimedia Commons · CC BY-SA 2.5</span></div>
+      </div>
+      <div class="ev-body">
+        <div class="ev-date">XV век</div>
+        <div class="ev-title">Астраханское ханство</div>
+        <div class="ev-text">После распада Золотой Орды образуется Астраханское ханство со столицей в Хаджи-Тархане — предшественнике современной Астрахани. Население — предки астраханских татар и ногайцев.</div>
+        <span class="ev-tag">Татары</span>
+      </div>
+    </div>
+    <div class="ev-dot"></div>
+  </div>
+
+  <div class="era"><span>XVI век · Присоединение к России</span></div>
+
+  <!-- 3. 1556 — Взятие Астрахани -->
+  <div class="ev" data-p="general">
+    <div class="ev-card">
+      <div class="ev-img">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/%D0%92%D0%B7%D1%8F%D1%82%D0%B8%D0%B5_%D0%90%D1%81%D1%82%D1%80%D0%B0%D1%85%D0%B0%D0%BD%D0%B8_1554.png?width=800" alt="Взятие Астрахани, 1554">
+        <div class="caption">«Взятие Астрахани» — миниатюра Лицевого летописного свода, XVI в.<br><span class="src">Public Domain · Wikimedia Commons</span></div>
+      </div>
+      <div class="ev-body">
+        <div class="ev-date">1556</div>
+        <div class="ev-title">Астрахань в составе России</div>
+        <div class="ev-text">В результате походов Ивана IV Грозного Астраханское ханство присоединено к Русскому государству. Астрахань — важнейший южный форпост.</div>
+        <span class="ev-tag">Все народы</span>
+      </div>
+    </div>
+    <div class="ev-dot"></div>
+  </div>
+
+  <!-- 4. 1558 — Строительство крепости -->
+  <div class="ev" data-p="russian">
+    <div class="ev-card">
+      <div class="ev-img">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Struys_-_1746_-_Drie_aanmerkelyke_reizen_-_UB_Radboud_Uni_Nijmegen_-_241737028_220.jpeg?width=800" alt="Вид Астрахани, гравюра Яна Стрейса">
+        <div class="caption">Вид Астрахани с крепостью — гравюра из книги путешественника Яна Стрейса, 1746 г.<br><span class="src">UB Radboud University · Public Domain</span></div>
+      </div>
+      <div class="ev-body">
+        <div class="ev-date">1558</div>
+        <div class="ev-title">Строительство крепости</div>
+        <div class="ev-text">Построена крепость Астрахань. Гарнизон формируют стрельцы и пушкари. Казаки и ямщики активно осваивают территорию.</div>
+        <span class="ev-tag">Русские</span>
+      </div>
+    </div>
+    <div class="ev-dot"></div>
+  </div>
+
+  <div class="era"><span>XVII век · Калмыки на Волге</span></div>
+
+  <!-- 5. Калмыки — территория ханства -->
+  <div class="ev" data-p="kalmyk">
+    <div class="ev-card">
+      <div class="ev-img">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Map_of_the_Kalmyk_Khanate.png?width=800" alt="Карта Калмыцкого ханства">
+        <div class="caption">Территория Калмыцкого ханства (XVII–XVIII вв.) между Доном, Волгой и Каспием<br><span class="src">Wikimedia Commons · CC BY-SA 4.0</span></div>
+      </div>
+      <div class="ev-body">
+        <div class="ev-date">1608 — 1664</div>
+        <div class="ev-title">От первых контактов до Калмыцкого ханства</div>
+        <div class="ev-text">Ойратские племена мигрируют из Джунгарии. 1608–1609 — первые контакты с Россией. 1655 — принятие подданства. 1664 — образовано Калмыцкое ханство с автономией.</div>
+        <span class="ev-tag">Калмыки</span>
+      </div>
+    </div>
+    <div class="ev-dot"></div>
+  </div>
+
+  <!-- 6. Калмыки — быт -->
+  <div class="ev" data-p="kalmyk">
+    <div class="ev-card">
+      <div class="ev-img">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/NEVEDJEV(1833)_p307_Kalmyk_people_in_a_buddhist_ceremonie.jpg?width=800" alt="Калмыки на буддийском обряде">
+        <div class="caption">Калмыки на буддийском обряде — гравюра из книги Неведжева, 1833 г.<br><span class="src">Public Domain · Wikimedia Commons</span></div>
+      </div>
+      <div class="ev-body">
+        <div class="ev-date">XVII в.</div>
+        <div class="ev-title">Буддизм — стержень культуры</div>
+        <div class="ev-text">Буддизм школы Гелуг становится основой духовной жизни. Хурулы — центры образования, медицины и астрологии. Общество строится на родоплеменной структуре: улусы, аймаки, хотоны.</div>
+        <span class="ev-tag">Калмыки</span>
+      </div>
+    </div>
+    <div class="ev-dot"></div>
+  </div>
+
+  <div class="era"><span>XVIII век · Губерния</span></div>
+
+  <!-- 7. 1717 — Образование губернии -->
+  <div class="ev" data-p="general">
+    <div class="ev-card">
+      <div class="ev-img">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Struys_-_1746_-_Drie_aanmerkelyke_reizen_-_UB_Radboud_Uni_Nijmegen_-_241737028_213.jpeg?width=800" alt="Астрахань — гравюра Стрейса">
+        <div class="caption">Астрахань и окрестности — гравюра из книги Яна Стрейса, XVIII в.<br><span class="src">UB Radboud University · Public Domain</span></div>
+      </div>
+      <div class="ev-body">
+        <div class="ev-date">1717</div>
+        <div class="ev-title">Образование Астраханской губернии</div>
+        <div class="ev-text">Указом Петра I учреждена Астраханская губерния. Старообрядцы, крестьяне, купцы, армянская диаспора, казахи — многонациональный состав окончательно оформляется.</div>
+        <span class="ev-tag">Все народы</span>
+      </div>
+    </div>
+    <div class="ev-dot"></div>
+  </div>
+
+  <!-- 8. 1771 — Торгутский побег -->
+  <div class="ev" data-p="kalmyk">
+    <div class="ev-card">
+      <div class="ev-img">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Die_Gartenlaube_(1884)_b_645_1.jpg?width=800" alt="Калмыки — иллюстрация XIX в.">
+        <div class="caption">Калмыцкий лагерь в степи — иллюстрация из немецкого журнала Die Gartenlaube, 1884 г.<br><span class="src">Public Domain · Wikimedia Commons</span></div>
+      </div>
+      <div class="ev-body">
+        <div class="ev-date">1771</div>
+        <div class="ev-title">Торгутский побег и конец ханства</div>
+        <div class="ev-text">Часть калмыков уходит обратно в Джунгарию — одна из крупнейших миграций XVIII века. Указом Екатерины II ханство ликвидировано.</div>
+        <span class="ev-tag">Калмыки</span>
+      </div>
+    </div>
+    <div class="ev-dot"></div>
+  </div>
+
+  <!-- 9. Татары — субэтнические группы -->
+  <div class="ev" data-p="tatar">
+    <div class="ev-card">
+      <div class="ev-img">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Greek_Merchant_of_Astrachan,_in_the_streets_of_Moscow_-_Clarke_Edward_Daniel_-_1810.jpg?width=800" alt="Астраханский купец в Москве">
+        <div class="caption">Астраханский купец на улицах Москвы — гравюра Эдварда Дэниэла Кларка, 1810 г.<br><span class="src">Public Domain · Wikimedia Commons</span></div>
+      </div>
+      <div class="ev-body">
+        <div class="ev-date">XVIII — XIX вв.</div>
+        <div class="ev-title">Формирование субэтнических групп татар</div>
+        <div class="ev-text">Юртовские, кундровские и карагашские татары. Каждая группа — со своими обрядами, диалектами и бытовыми традициями.</div>
+        <span class="ev-tag">Татары</span>
+      </div>
+    </div>
+    <div class="ev-dot"></div>
+  </div>
+
+  <div class="era"><span>XIX — XX вв. · Расцвет</span></div>
+
+  <!-- 10. XIX — торговый порт -->
+  <div class="ev" data-p="russian">
+    <div class="ev-card">
+      <div class="ev-img">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Astrakhan_Kremlin_The_cathedral_bell_tower_with_Prechistinsky_Gate_P5090856_2475.jpg?width=800" alt="Астраханский кремль — колокольня">
+        <div class="caption">Колокольня Астраханского кремля с Пречистенскими воротами — символ русской Астрахани<br><span class="src">Фото: A. Savin · CC BY-SA 3.0 · Wikimedia Commons</span></div>
+      </div>
+      <div class="ev-body">
+        <div class="ev-date">XIX век</div>
+        <div class="ev-title">Астрахань — торговый порт империи</div>
+        <div class="ev-text">Крупнейший каспийский порт. Рыбный промысел ватагами. Соледобыча на Баскунчаке и Эльтоне. Гилянский, Индийский, Армянский гостиные дворы.</div>
+        <span class="ev-tag">Русские</span>
+      </div>
+    </div>
+    <div class="ev-dot"></div>
+  </div>
+
+  <!-- 11. Перепись 1897 -->
+  <div class="ev" data-p="general">
+    <div class="ev-card">
+      <div class="ev-img">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Annushka_by_I.Argunov_(1767,_Kuskovo).jpg?width=800" alt="Портрет калмычки Аннушки — И. П. Аргунов">
+        <div class="caption">«Портрет калмычки Аннушки» — И. П. Аргунов, 1767 г. Музей-усадьба Кусково<br><span class="src">Public Domain · Wikimedia Commons</span></div>
+      </div>
+      <div class="ev-body">
+        <div class="ev-date">1897</div>
+        <div class="ev-title">Первая перепись: миллион жителей</div>
+        <div class="ev-text">Перепись фиксирует свыше 1 млн человек. Православие, ислам и буддизм устойчиво сосуществуют. Многоэтничное общество сложилось окончательно.</div>
+        <span class="ev-tag">Все народы</span>
+      </div>
+    </div>
+    <div class="ev-dot"></div>
+  </div>
+
+  <div class="era"><span>XXI век · Наши дни</span></div>
+
+  <!-- 12. Современность -->
+  <div class="ev" data-p="general">
+    <div class="ev-card">
+      <div class="ev-img">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Astrakhan,_Kremlin_square.jpg?width=800" alt="Кремлёвская площадь Астрахани">
+        <div class="caption">Кремлёвская площадь — центр современной Астрахани<br><span class="src">Wikimedia Commons · CC BY-SA</span></div>
+      </div>
+      <div class="ev-body">
+        <div class="ev-date">2020</div>
+        <div class="ev-title">150+ национальностей</div>
+        <div class="ev-text">Астраханская область — один из самых полиэтничных регионов России. Более 150 народов сохраняют культурное наследие.</div>
+        <span class="ev-tag">Все народы</span>
+      </div>
+    </div>
+    <div class="ev-dot"></div>
+  </div>
+</div>
+
+<!-- DEMOGRAPHICS -->
+<div class="demo-section">
+  <div class="demo-title">Этнический состав Астраханской области (перепись 2020)</div>
+  <div class="demo-bars">
+    <div class="demo-row">
+      <div class="demo-label">Русские</div>
+      <div class="demo-bar-wrap"><div class="demo-bar" style="--w:61%;width:0;background:var(--russian)">61%</div></div>
+      <div class="demo-pct"></div>
+    </div>
+    <div class="demo-row">
+      <div class="demo-label">Казахи</div>
+      <div class="demo-bar-wrap"><div class="demo-bar" style="--w:16%;width:0;background:#d4a843">16%</div></div>
+      <div class="demo-pct"></div>
+    </div>
+    <div class="demo-row">
+      <div class="demo-label">Татары</div>
+      <div class="demo-bar-wrap"><div class="demo-bar" style="--w:7%;width:0;background:var(--tatar)">7%</div></div>
+      <div class="demo-pct"></div>
+    </div>
+    <div class="demo-row">
+      <div class="demo-label">Калмыки</div>
+      <div class="demo-bar-wrap"><div class="demo-bar" style="--w:3%;width:0;background:var(--kalmyk)">3%</div></div>
+      <div class="demo-pct"></div>
+    </div>
+    <div class="demo-row">
+      <div class="demo-label">Другие</div>
+      <div class="demo-bar-wrap"><div class="demo-bar" style="--w:13%;width:0;background:var(--txt-d)">13%</div></div>
+      <div class="demo-pct"></div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- CULTURE -->
+<section class="cult">
+  <div class="cult-hdr">
+    <h2>Культура <span>&</span> быт</h2>
+    <p>Три мира, три уклада — в одном крае</p>
+  </div>
+  <div class="cult-grid">
+    <div class="cc tatar">
+      <div class="cc-top"></div>
+      <div class="cc-img">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Facial_Chronicle_-_b.22,_p._160.gif?width=500" alt="Лицевой летописный свод">
+        <div class="caption">Лицевой летописный свод, XVI в. — жизнь Астраханского края · Public Domain</div>
+      </div>
+      <div class="cc-body">
+        <div class="pn">Астраханские татары</div>
+        <h3>Восток на берегах Волги</h3>
+        <p>Хозяйство на стыке воды и степи. Духовная основа — ислам суннитского толка.</p>
+        <ul class="dl">
+          <li>Кухня: лагман, манты, чебуреки, чак-чак</li>
+          <li>Дома с летними кухнями и тандыром</li>
+          <li>Праздники: Навруз, Ураза-байрам, Курбан-байрам</li>
+          <li>Музыка: саз, кобал, домбра, кобыз</li>
+          <li>Танцы: мужчина не касается женщины</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="cc kalmyk">
+      <div class="cc-top"></div>
+      <div class="cc-img">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/NEVEDJEV(1833)_p305_Kalmyk_people.jpg?width=500" alt="Калмыки — Неведжев, 1833">
+        <div class="caption">Калмыцкое кочевье — из книги Неведжева, 1833 · Public Domain</div>
+      </div>
+      <div class="cc-body">
+        <div class="pn">Калмыки</div>
+        <h3>Наследники степных кочевий</h3>
+        <p>Кочевое скотоводство, родоплеменная структура. Культурный стержень — буддизм школы Гелуг.</p>
+        <ul class="dl">
+          <li>Жилище: войлочная юрта на деревянном каркасе</li>
+          <li>Кухня: махн, борцоки, калмыцкий чай «Джомба»</li>
+          <li>Праздники: Цаган Сар, Зул, Ур Сар</li>
+          <li>Эпос «Джангар» — вершина фольклора</li>
+          <li>Танцы: «Танец орла», «Танец верблюда»</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="cc russian">
+      <div class="cc-top"></div>
+      <div class="cc-img">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Inside_astrakhan_kremlin_25_01_05.JPG?width=500" alt="Астраханский кремль">
+        <div class="caption">Внутри Астраханского кремля — фото R. Broadie, 2005 · CC BY-SA</div>
+      </div>
+      <div class="cc-body">
+        <div class="pn">Русские</div>
+        <h3>Промысел, торговля, вера</h3>
+        <p>Рыболовство ватагами, соледобыча, бахчеводство. Православие и сильное старообрядчество.</p>
+        <ul class="dl">
+          <li>Кухня: тройная уха, пироги с вязигой, вобла</li>
+          <li>Дома на сваях с «галдареей» и камышовой крышей</li>
+          <li>Масленица с гуляньями и сожжением чучела</li>
+          <li>Музыка: гусли, балалайка, гармонь</li>
+          <li>Танцы: хороводы, кадриль, барыня</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>«Мост между Востоком и Западом» — Астраханская губерния</p>
+  <div class="src">Междисциплинарный проект · АГУ им. В.Н. Татищева · Группа КХ-11</div>
+  <div class="cred">
+    Иллюстрации: <a href="https://commons.wikimedia.org" target="_blank">Wikimedia Commons</a> — Public Domain, CC BY-SA 2.5 / 3.0 / 4.0.
+    Авторство указано в подписи к каждому изображению.
+  </div>
+</footer>
+
+<script>
+const obs = new IntersectionObserver(e => {
+  e.forEach(en => { if(en.isIntersecting) en.target.classList.add('visible'); });
+}, {threshold:.1, rootMargin:'0px 0px -30px 0px'});
+
+document.querySelectorAll('.ev,.cc,.stat-item').forEach(el => obs.observe(el));
+
+// Demographics bar animation
+const demoObs = new IntersectionObserver(e => {
+  e.forEach(en => {
+    if(en.isIntersecting) {
+      en.target.querySelectorAll('.demo-bar').forEach((b,i) => {
+        setTimeout(() => b.classList.add('anim'), i * 150);
+      });
+    }
+  });
+}, {threshold:.3});
+document.querySelectorAll('.demo-section').forEach(el => demoObs.observe(el));
+
+// Filters
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.f;
+    document.querySelectorAll('.ev').forEach(ev => {
+      if(f === 'all' || ev.dataset.p === f) {
+        ev.classList.remove('hid');
+        ev.classList.remove('visible');
+        setTimeout(() => obs.observe(ev), 50);
+      } else {
+        ev.classList.add('hid');
+      }
+    });
+  });
+});
+</script>
+
+</body>
+</html>
